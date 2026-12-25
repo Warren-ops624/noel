@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Joyeux Noël Juan, Princesse Victoria, Christopher & Joël !</title>
+    <!-- Polices festives -->
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #d62828;
+            --dark-red: #8a1024;
+            --green: #1b6b3a;
+            --gold: #ffd166;
+            --gold-glow: rgba(255, 209, 102, 0.6);
+            --white: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #070b14;
+            color: var(--white);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- 1. Aurores boréales animées en arrière-plan --- */
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, #162447 0%, #070b14 70%);
+        }
+
+        .aurora {
+            position: absolute;
+            width: 150vw;
+            height: 60vh;
+            top: -15vh;
+            left: -25vw;
+            background: conic-gradient(from 180deg at 50% 50%, #00f5d4 0deg, #00bbf9 90deg, #9b5de5 180deg, #1b6b3a 270deg, #00f5d4 360deg);
+            filter: blur(80px);
+            opacity: 0.25;
+            animation: auroraMove 18s ease-in-out infinite alternate;
+            border-radius: 50%;
+        }
+
+        .aurora-2 {
+            top: -5vh;
+            opacity: 0.18;
+            animation: auroraMove2 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: translateX(-10%) translateY(0) scale(1); }
+            50% { transform: translateX(10%) translateY(8%) scale(1.1); }
+            100% { transform: translateX(-5%) translateY(-5%) scale(0.95); }
+        }
+
+        @keyframes auroraMove2 {
+            0% { transform: translateX(10%) rotate(-5deg); }
+            100% { transform: translateX(-15%) rotate(8deg); }
+        }
+
+        /* --- 2. Canvas pour les étoiles, la neige et les étincelles au toucher --- */
+        #snow-canvas, #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #snow-canvas { z-index: 2; }
+        #fx-canvas { z-index: 300; }
+
+        /* --- 3. Écran d'accueil --- */
+        #welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #142b1d 0%, #05080f 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .welcome-icon {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        #welcome-overlay h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2.6rem, 8vw, 4.8rem);
+            color: var(--gold);
+            text-shadow: 0 0 25px var(--gold-glow);
+            margin-bottom: 12px;
+        }
+
+        #welcome-overlay p {
+            font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+            max-width: 480px;
+            margin-bottom: 30px;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .btn-enter {
+            background: linear-gradient(135deg, var(--red), #9b111e);
+            color: white;
+            border: 2px solid var(--gold);
+            padding: 16px 36px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 209, 102, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-enter:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px rgba(255, 209, 102, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 0 35px rgba(255, 209, 102, 0.9); transform: scale(1.04); }
+            100% { box-shadow: 0 0 15px rgba(255, 209, 102, 0.4); transform: scale(1); }
+        }
+
+        /* --- 4. Père Noël et traîneau --- */
+        .santa-container {
+            position: fixed;
+            top: 10%;
+            left: -450px;
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.8));
+            white-space: nowrap;
+        }
+
+        .santa-fly {
+            animation: flyAcross 5.8s linear forwards;
+        }
+
+        @keyframes flyAcross {
+            0% { transform: translateX(0) translateY(0) scaleX(-1); opacity: 0; }
+            10% { opacity: 1; }
+            25% { transform: translateX(calc(25vw + 110px)) translateY(-22px) scaleX(-1); }
+            50% { transform: translateX(calc(50vw + 220px)) translateY(15px) scaleX(-1); }
+            75% { transform: translateX(calc(75vw + 330px)) translateY(-18px) scaleX(-1); }
+            90% { opacity: 1; }
+            100% { transform: translateX(calc(100vw + 650px)) translateY(0) scaleX(-1); opacity: 0; }
+        }
+
+        .sparkles {
+            font-size: 1.2rem;
+            margin-left: 8px;
+            animation: twinkle 0.4s infinite alternate;
+        }
+
+        /* --- 5. Contrôle musique --- */
+        .music-control {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 209, 102, 0.6);
+            color: var(--gold);
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- 6. Contenu principal --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 65px 18px 60px;
+            text-align: center;
+        }
+
+        /* Guirlande lumineuse */
+        .lights {
+            display: flex;
+            justify-content: center;
+            gap: clamp(14px, 4vw, 28px);
+            margin-bottom: 25px;
+        }
+
+        .light {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            animation: glow 1.4s infinite alternate;
+        }
+
+        .light:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 18px #ff4d4d; animation-delay: 0s; }
+        .light:nth-child(4n+2) { background: #2ecc71; box-shadow: 0 0 18px #2ecc71; animation-delay: 0.35s; }
+        .light:nth-child(4n+3) { background: #ffd166; box-shadow: 0 0 18px #ffd166; animation-delay: 0.7s; }
+        .light:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 18px #38bdf8; animation-delay: 1.05s; }
+
+        @keyframes glow {
+            from { opacity: 0.4; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1.25); }
+        }
+
+        header {
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2.7rem, 9vw, 5.2rem);
+            background: linear-gradient(to bottom, #fff5d6, #ffd166, #e09f3e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+            color: #e2e8f0;
+        }
+
+        /* --- 7. Grille des cartes --- */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+            transform: rotate(25deg);
+            transition: left 0.6s ease;
+        }
+
+        .card:hover::after, .card:active::after {
+            left: 130%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 209, 102, 0.25);
+        }
+
+        .card:active {
+            transform: scale(0.97);
+        }
+
+        /* Style spécial pour la carte de groupe */
+        .card-group {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(214, 40, 40, 0.25), rgba(27, 107, 58, 0.28));
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            margin-top: 10px;
+        }
+
+        .card-icon {
+            font-size: 3.4rem;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        .card:nth-child(2) .card-icon { animation-delay: 0.4s; }
+        .card:nth-child(3) .card-icon { animation-delay: 0.8s; }
+        .card:nth-child(4) .card-icon { animation-delay: 1.2s; }
+
+        .card h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2.1rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .btn-open {
+            background: linear-gradient(135deg, var(--red), var(--dark-red));
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 11px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* --- 8. Fenêtre Modale (Lettre + Audio) --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 250;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(155deg, #fffdf9, #f5ebd6);
+            color: #262626;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 24px;
+            padding: 35px 24px 28px;
+            position: relative;
+            border: 4px solid var(--red);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(255, 209, 102, 0.4);
+            text-align: center;
+            transform: scale(0.85) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 2rem;
+            color: var(--red);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .modal-emoji {
+            font-size: 3rem;
+            margin-bottom: 5px;
+        }
+
+        .modal-content h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2rem, 6vw, 2.6rem);
+            color: var(--red);
+            margin-bottom: 14px;
+        }
+
+        .modal-message {
+            font-size: clamp(0.95rem, 3.6vw, 1.05rem);
+            line-height: 1.7;
+            margin-bottom: 22px;
+            color: #2d3748;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 16px;
+            border-radius: 14px;
+            border-left: 4px solid var(--green);
+        }
+
+        .voice-box {
+            background: #ede0c8;
+            border-radius: 16px;
+            padding: 15px;
+            border: 1.5px dashed var(--red);
+        }
+
+        .voice-box p {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 10px;
+        }
+
+        audio {
+            width: 100%;
+            height: 42px;
+            outline: none;
+        }
+
+        @keyframes twinkle {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        /* Ajustements spéciaux petits écrans (téléphones) */
+        @media (max-width: 600px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .container {
+                padding-top: 70px;
+            }
+            .card {
+                padding: 25px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================== -->
+    <!-- 1. AUDIO DE FOND (MUSIQUE DE NOËL EN CONTINU)              -->
+    <!-- ========================================================== -->
+    <!-- ICI : Mets ton fichier MP3 dans le même dossier que ce HTML -->
+    <audio id="bg-music" loop>
+        <source src="musique-noel.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Fond aurores boréales -->
+    <div class="aurora-bg">
+        <div class="aurora"></div>
+        <div class="aurora aurora-2"></div>
+    </div>
+
+    <!-- Canvas neige + étoiles et Canvas confettis / étincelles -->
+    <canvas id="snow-canvas"></canvas>
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Père Noël et son traîneau -->
+    <div id="santa" class="santa-container">
+        <span>🦌🦌🎅🛷</span>
+        <span class="sparkles">✨✨</span>
+    </div>
+
+    <!-- Bouton musique -->
+    <button class="music-control" id="music-btn" onclick="toggleBgMusic()">
+        🔊 Musique
+    </button>
+
+    <!-- ========================================================== -->
+    <!-- ÉCRAN D'ACCUEIL                                            -->
+    <!-- ========================================================== -->
+    <div id="welcome-overlay">
+        <div class="welcome-icon">🎄</div>
+        <h1>Magie de Noël</h1>
+        <p>Le Père Noël a un message spécial pour <strong>Juan, Princesse Victoria, Christopher et Joël</strong>.</p>
+        <button class="btn-enter" onclick="enterSite()">Ouvrir la surprise ✨</button>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- CONTENU PRINCIPAL                                          -->
+    <!-- ========================================================== -->
+    <div class="container">
+        <div class="lights">
+            <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+            <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        </div>
+
+        <header>
+            <h1>Joyeux Noël !</h1>
+            <p>Touche ton prénom pour découvrir ton message magique</p>
+        </header>
+
+        <div class="cards-grid">
+            <!-- Carte : Juan -->
+            <div class="card" onclick="openCard('juan', event)">
+                <span class="card-icon">🛡️</span>
+                <h2>Juan</h2>
+                <p>Le courageux grand frère</p>
+                <button class="btn-open">Ouvrir ma lettre</button>
+            </div>
+
+            <!-- Carte : Princesse Victoria -->
+            <div class="card" onclick="openCard('victoria', event)">
+                <span class="card-icon">👑</span>
+                <h2>Princesse Victoria</h2>
+                <p>La princesse du groupe</p>
+                <button class="btn-open">Ouvrir ma lettre</button>
+            </div>
+
+            <!-- Carte : Christopher -->
+            <div class="card" onclick="openCard('christopher', event)">
+                <span class="card-icon">⭐</span>
+                <h2>Christopher</h2>
+                <p>Un mot d'encouragement du Père Noël</p>
+                <button class="btn-open">Ouvrir ma lettre</button>
+            </div>
+
+            <!-- Carte : Joël -->
+            <div class="card" onclick="openCard('joel', event)">
+                <span class="card-icon">🚀</span>
+                <h2>Joël</h2>
+                <p>Le brave petit dernier</p>
+                <button class="btn-open">Ouvrir ma lettre</button>
+            </div>
+
+            <!-- Carte : Message pour tout le monde -->
+            <div class="card card-group" onclick="openCard('tous', event)">
+                <span class="card-icon">🎁</span>
+                <h2>Message pour vous tous !</h2>
+                <p>Un dernier mot du Père Noël pour Juan, Princesse Victoria, Christopher et Joël</p>
+                <button class="btn-open">Lire le message de Noël</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- FENÊTRE MODALE (Lettre + Audio ElevenLabs)                 -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="modal" onclick="closeCardOutside(event)">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeCard()">&times;</button>
+            <div class="modal-emoji" id="modal-emoji">🎅</div>
+            <h2 id="modal-title">Prénom</h2>
+            <p class="modal-message" id="modal-text">Message...</p>
+
+            <div class="voice-box">
+                <p>🎅 Écoute la voix du Père Noël :</p>
+                <audio id="santa-voice" controls>
+                    <source id="santa-voice-src" src="" type="audio/mpeg">
+                </audio>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================
+           2. MESSAGES PERSONNALISÉS & FICHIERS MP3 ELEVENLABS
+           ICI : Remplace chaque nom de fichier .mp3 par le tien
+                 (ils doivent être dans le même dossier que ce HTML)
+           ========================================================== */
+        const childrenData = {
+            juan: {
+                emoji: "🛡️",
+                name: "Cher Juan",
+                message: "Ho ho ho ! Joyeux Noël Juan ! Tu es un très bon garçon, tres intelligent et je suis très fier de toi. Continue d'être un brave grand frère, courageux et protecteur, et prends toujours bien soin de tes petits frères. Je te souhaite une merveilleuse fête !",
+                // ICI : Fichier MP3 ElevenLabs pour Juan
+                audio: "voix-juan.mp3"
+            },
+            victoria: {
+                emoji: "👑",
+                name: "Chère Princesse Victoria",
+                message: "Ho ho ho ! Joyeux Noël Princesse Victoria ! tu es la princesse la plus douce et la plus belle du monde, Continue d'être aussi lumineuse et gentille avec tes frères, prends bien soin de tes frères, et aime-les toujours très fort !",
+                // ICI : Fichier MP3 ElevenLabs pour Princesse Victoria
+                audio: "voix-victoria.mp3"
+            },
+            christopher: {
+                emoji: "⭐",
+                name: "Cher Christopher",
+                message: "Ho ho ho ! Joyeux Noël Christopher ! Je sais que l'année scolaire a été un peu difficile, mais ne t'inquiète surtout pas pour les points. L'important, c'est de ne pas baisser les bras : je suis certain que tu es capable de faire encore plus d'efforts et que tu vas briller. Courage champion !",
+                // ICI : Fichier MP3 ElevenLabs pour Christopher
+                audio: "voix-christopher.mp3"
+            },
+            joel: {
+                emoji: "🚀",
+                name: "Cher Joël",
+                message: "Ho ho ho ! Joyeux Noël Joël, le petit dernier ! Tu es un garçon très brave et plein d'énergie. Ne sois pas trop pressé, tu vas grandir très vite ! Profite bien de cette belle fête de Noël et amuse-toi !",
+                // ICI : Fichier MP3 ElevenLabs pour Joël
+                audio: "voix-joel.mp3"
+            },
+            tous: {
+                emoji: "🎄",
+                name: "Pour vous quatre !",
+                message: "Ho ho ho ! Avant de repartir sur mon traîneau, j'ai un dernier message pour vous quatre : Juan, Princesse Victoria, Christopher et Joël. Soyez toujours de bons enfants avec vos parents, respectez-les et restez unis en harmonie. C'est ça, le plus beau cadeau de Noël !",
+                // ICI : Fichier MP3 ElevenLabs pour le message final collectif
+                audio: "voix-tous.mp3"
+            }
+        };
+
+        /* --- Audio de fond --- */
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        const santaVoice = document.getElementById('santa-voice');
+        let isBgPlaying = false;
+        bgMusic.volume = 0.28;
+
+        function enterSite() {
+            document.getElementById('welcome-overlay').classList.add('hidden');
+            bgMusic.play().then(() => {
+                isBgPlaying = true;
+                musicBtn.innerHTML = "🔊 Musique : ON";
+            }).catch(() => {});
+            startSantaTimer();
+            burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 50);
+        }
+
+        function toggleBgMusic() {
+            if (isBgPlaying) {
+                bgMusic.pause();
+                isBgPlaying = false;
+                musicBtn.innerHTML = "🔇 Musique : OFF";
+            } else {
+                bgMusic.play();
+                isBgPlaying = true;
+                musicBtn.innerHTML = "🔊 Musique : ON";
+            }
+        }
+
+        /* --- Ouverture / Fermeture des cartes --- */
+        function openCard(id, event) {
+            const data = childrenData[id];
+            if (!data) return;
+
+            if (event) {
+                burstConfetti(event.clientX || window.innerWidth / 2, event.clientY || window.innerHeight / 2, 45);
+            }
+
+            document.getElementById('modal-emoji').innerText = data.emoji;
+            document.getElementById('modal-title').innerText = data.name;
+            document.getElementById('modal-text').innerText = data.message;
+
+            const source = document.getElementById('santa-voice-src');
+            source.src = data.audio;
+            santaVoice.load();
+
+            bgMusic.volume = 0.06;
+            document.getElementById('modal').classList.add('active');
+            santaVoice.play().catch(() => {});
+        }
+
+        function closeCard() {
+            document.getElementById('modal').classList.remove('active');
+            santaVoice.pause();
+            santaVoice.currentTime = 0;
+            bgMusic.volume = 0.28;
+        }
+
+        function closeCardOutside(e) {
+            if (e.target.id === 'modal') closeCard();
+        }
+
+        santaVoice.addEventListener('ended', () => { bgMusic.volume = 0.28; });
+
+        /* --- Père Noël toutes les 7 secondes --- */
+        const santaEl = document.getElementById('santa');
+        function flySanta() {
+            santaEl.classList.remove('santa-fly');
+            void santaEl.offsetWidth;
+            santaEl.classList.add('santa-fly');
+        }
+        function startSantaTimer() {
+            flySanta();
+            setInterval(flySanta, 7000);
+        }
+
+        /* --- Neige parallaxe + étoiles scintillantes --- */
+        const snowCanvas = document.getElementById('snow-canvas');
+        const sCtx = snowCanvas.getContext('2d');
+        let width, height;
+        let snowflakes = [];
+        let stars = [];
+
+        function resizeCanvases() {
+            width = snowCanvas.width = fxCanvas.width = window.innerWidth;
+            height = snowCanvas.height = fxCanvas.height = window.innerHeight;
+        }
+
+        /* --- Confettis & étincelles magiques au toucher --- */
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fCtx = fxCanvas.getContext('2d');
+        let particles = [];
+
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        function initSky() {
+            snowflakes = [];
+            stars = [];
+            for (let i = 0; i < 65; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height * 0.65,
+                    r: Math.random() * 1.6 + 0.5,
+                    a: Math.random(),
+                    da: (Math.random() * 0.02 + 0.005)
+                });
+            }
+            const count = window.innerWidth < 600 ? 75 : 130;
+            for (let i = 0; i < count; i++) {
+                const depth = Math.random(); // 0 = loin, 1 = proche
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: depth * 3.2 + 0.8,
+                    speedY: depth * 1.8 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    opacity: depth * 0.65 + 0.25
+                });
+            }
+        }
+
+        function burstConfetti(x, y, amount) {
+            const colors = ['#ffd166', '#d62828', '#2ecc71', '#ffffff', '#38bdf8'];
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 5 + 2.5,
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.015
+                });
+            }
+        }
+
+        // Étincelles quand on touche/clique n'importe où
+        document.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.card') || e.target.closest('button')) return;
+            burstConfetti(e.clientX, e.clientY, 10);
+        });
+
+        function animate() {
+            // 1. Ciel (étoiles + neige)
+            sCtx.clearRect(0, 0, width, height);
+            for (let st of stars) {
+                st.a += st.da;
+                if (st.a > 1 || st.a < 0.2) st.da *= -1;
+                sCtx.beginPath();
+                sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255, 245, 200, ${st.a})`;
+                sCtx.fill();
+            }
+            for (let f of snowflakes) {
+                sCtx.beginPath();
+                sCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                sCtx.fill();
+                f.y += f.speedY;
+                f.x += f.speedX;
+                if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+                if (f.x > width) f.x = 0;
+                if (f.x < 0) f.x = width;
+            }
+
+            // 2. Particules / Confettis
+            fCtx.clearRect(0, 0, width, height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12; // gravité
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fCtx.globalAlpha = p.life;
+                fCtx.fillStyle = p.color;
+                fCtx.beginPath();
+                fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fCtx.fill();
+            }
+            fCtx.globalAlpha = 1;
+
+            requestAnimationFrame(animate);
+        }
+
+        initSky();
+        animate();
+    </script>
+</body>
+</html>
